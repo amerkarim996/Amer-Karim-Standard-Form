@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Standard Form</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Standard Form</h1>
+  <p>كتابة العدد في الصورة القياسية، والجمع والضرب والقسمة فيها، ورتبة المقدار</p>
+</header>
+<main>
+
+<section>
+  <h2>1) اكتب العدد في الصورة القياسية</h2>
+  <div class="grid">
+    <div><label for="v1">العدد العشري</label><input id="v1" value="45000"></div>
+    <div><label for="sf1">عدد الأرقام المعنوية (اختياري)</label><input id="sf1" value="3"></div>
+  </div>
+  <button onclick="runWrite()">احسب</button>
+  <div id="writeout"></div>
+  <p class="hint">الصورة القياسية هي A × 10^n بحيث A بين 1 و 10. رتبة المقدار هي الأس n نفسه.</p>
+</section>
+
+<section>
+  <h2>2) الحساب في الصورة القياسية</h2>
+  <div class="grid">
+    <div><label for="a2">العدد الأول</label><input id="a2" value="3 × 10^4"></div>
+    <div><label for="b2">العدد التاني</label><input id="b2" value="2 × 10^5"></div>
+  </div>
+  <button onclick="runCalc()">احسب</button>
+  <div id="calcwout"></div>
+  <p class="hint">في الضرب بنجمع الأسس، وفي القسمة بنطرحها، وفي الجمع لازم نوحّد الأس الأول. اكتب بالشكل 3.2x10^5.</p>
+</section>
+
+<section>
+  <h2>3) المقارنة ورتبة المقدار</h2>
+  <div class="grid">
+    <div><label for="c3">العدد الأول</label><input id="c3" value="3 × 10^5"></div>
+    <div><label for="d3">العدد التاني</label><input id="d3" value="8 × 10^4"></div>
+  </div>
+  <button onclick="runCompare()">قارن</button>
+  <div id="cmpwout"></div>
+  <p class="hint">المقارنة برتبة المقدار أسرع من الحساب: لو الأسين مختلفين يبقى الأكبر أسًا هو الأكبر مهما كانت A.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Standard Form. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function txt(id){return document.getElementById(id).value;}
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runWrite(){
+  try{
+    var v=num('v1');
+    var n=StandardForm.normalise(v);
+    var o=StandardForm.orderOfMagnitude(v);
+    var html='<table>'+
+      row('الصورة القياسية',n.text)+
+      row('A',String(n.mantissa))+
+      row('n',String(n.exponent))+
+      row('رتبة المقدار',o.text)+
+      '</table>';
+    var sf=txt('sf1').trim();
+    if(sf!=='') html+= '<p class="hint">بأرقام معنوية '+sf+': <span class="ltr">'+StandardForm.toStandard(v,Number(sf)).text+'</span></p>';
+    html+='<p class="big"><span class="ltr">'+n.text+'</span></p>';
+    document.getElementById('writeout').innerHTML=html;
+  }catch(e){fail('writeout',e);}
+}
+function runCalc(){
+  try{
+    var a=txt('a2'),b=txt('b2');
+    var sum=StandardForm.add(a,b), prod=StandardForm.multiply(a,b), quot=StandardForm.divide(a,b);
+    document.getElementById('calcwout').innerHTML='<table>'+
+      row('الجمع',sum.text)+
+      row('الضرب',prod.text)+
+      row('القسمة',quot.text)+
+      '</table>';
+  }catch(e){fail('calcwout',e);}
+}
+function runCompare(){
+  try{
+    var c=StandardForm.compare(txt('c3'),txt('d3'));
+    document.getElementById('cmpwout').innerHTML='<table>'+
+      row('الأول',c.first.text)+
+      row('التاني',c.second.text)+
+      row('الأكبر',c.bigger)+
+      row('النسبة بينهما',String(Math.round(c.ratio*1e6)/1e6))+
+      row('نفس رتبة المقدار؟',c.sameOrder?'أيوه':'لأ، الأسين '+c.orders.join(' و '))+
+      '</table>';
+  }catch(e){fail('cmpwout',e);}
+}
+</script>
+</html>
